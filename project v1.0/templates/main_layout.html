@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-layout">
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1 class="sidebar-title">ASL Learning</h1>
+            <p class="sidebar-subtitle">Welcome, {{ current_user.username }}!</p>
+        </div>
+        
+        <div class="sidebar-nav">
+            <a href="{{ url_for('home') }}" class="nav-item {% if request.endpoint == 'home' %}active{% endif %}">
+                <i class="fas fa-home"></i>
+                {{ translations.home }}
+            </a>
+            
+            <a href="{{ url_for('education') }}" class="nav-item {% if request.endpoint == 'education' %}active{% endif %}">
+                <i class="fas fa-graduation-cap"></i>
+                {{ translations.education }}
+            </a>
+            
+            <a href="{{ url_for('quiz') }}" class="nav-item {% if request.endpoint == 'quiz' %}active{% endif %}">
+                <i class="fas fa-question-circle"></i>
+                {{ translations.quiz }}
+            </a>
+            
+            <a href="{{ url_for('prediction_image') }}" class="nav-item {% if request.endpoint == 'prediction_image' %}active{% endif %}">
+                <i class="fas fa-image"></i>
+                {{ translations.prediction_image }}
+            </a>
+            
+            <a href="{{ url_for('prediction_webcam') }}" class="nav-item {% if request.endpoint == 'prediction_webcam' %}active{% endif %}">
+                <i class="fas fa-video"></i>
+                {{ translations.prediction_webcam }}
+            </a>
+            
+            <a href="{{ url_for('settings') }}" class="nav-item {% if request.endpoint == 'settings' %}active{% endif %}">
+                <i class="fas fa-cog"></i>
+                {{ translations.settings }}
+            </a>
+            
+            <a href="{{ url_for('logout') }}" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i>
+                {{ translations.logout }}
+            </a>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block main_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

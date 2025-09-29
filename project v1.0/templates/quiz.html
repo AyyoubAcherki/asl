@@ -1,0 +1,96 @@
+{% extends "main_layout.html" %}
+
+{% block title %}Quiz - ASL Learning{% endblock %}
+
+{% block main_content %}
+<div class="content-header">
+    <h1 class="content-title">{{ translations.quiz }}</h1>
+    <p class="content-subtitle">Test your knowledge of the ASL alphabet</p>
+</div>
+
+<div class="quiz-container">
+    <div id="quiz-question" class="quiz-question">
+        <div class="text-center">
+            <div class="spinner"></div>
+            <p>Loading quiz questions...</p>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-8">
+    <div class="card-header">
+        <h3><i class="fas fa-info-circle"></i> Quiz Instructions</h3>
+    </div>
+    <div class="card-body">
+        <ul class="list-disc pl-6 space-y-2">
+            <li>You will be shown 5 random ASL hand signs</li>
+            <li>Select the correct letter for each sign</li>
+            <li>Take your time to think about each answer</li>
+            <li>Your score will be displayed at the end</li>
+            <li>You can retake the quiz as many times as you want</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.quiz-progress {
+    text-align: center;
+    margin-top: var(--spacing-4);
+    font-weight: 500;
+    color: var(--gray-600);
+}
+
+.quiz-results {
+    text-align: center;
+    padding: var(--spacing-8);
+}
+
+.score-display {
+    margin: var(--spacing-6) 0;
+}
+
+.score-circle {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    margin-bottom: var(--spacing-4);
+}
+
+.score-number {
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--primary-blue);
+}
+
+.score-total {
+    font-size: 2rem;
+    color: var(--gray-600);
+}
+
+.score-percentage {
+    font-size: var(--font-size-xl);
+    color: var(--gray-600);
+    margin-bottom: var(--spacing-4);
+}
+
+.score-message {
+    font-size: var(--font-size-lg);
+    color: var(--gray-700);
+    margin-bottom: var(--spacing-6);
+}
+
+.list-disc {
+    list-style-type: disc;
+}
+
+.pl-6 {
+    padding-left: 1.5rem;
+}
+
+.space-y-2 > * + * {
+    margin-top: 0.5rem;
+}
+</style>
+{% endblock %}

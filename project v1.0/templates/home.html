@@ -1,0 +1,86 @@
+{% extends "main_layout.html" %}
+
+{% block title %}Home - ASL Learning{% endblock %}
+
+{% block main_content %}
+<div class="content-header">
+    <h1 class="content-title">{{ translations.welcome }}, {{ current_user.username }}!</h1>
+    <p class="content-subtitle">Ready to learn American Sign Language? Let's get started!</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-graduation-cap"></i> Learn the Alphabet</h3>
+        </div>
+        <div class="card-body">
+            <p>Start your ASL journey by learning the alphabet. Each letter has its own unique hand sign.</p>
+            <a href="{{ url_for('education') }}" class="btn btn-primary">
+                <i class="fas fa-book-open"></i>
+                Start Learning
+            </a>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-question-circle"></i> Test Your Knowledge</h3>
+        </div>
+        <div class="card-body">
+            <p>Take our interactive quiz to see how well you know the ASL alphabet.</p>
+            <a href="{{ url_for('quiz') }}" class="btn btn-primary">
+                <i class="fas fa-play"></i>
+                {{ translations.take_quiz }}
+            </a>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-image"></i> Image Prediction</h3>
+        </div>
+        <div class="card-body">
+            <p>Upload an image of an ASL sign and get instant predictions using our AI model.</p>
+            <a href="{{ url_for('prediction_image') }}" class="btn btn-primary">
+                <i class="fas fa-upload"></i>
+                {{ translations.upload_image }}
+            </a>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-video"></i> Webcam Prediction</h3>
+        </div>
+        <div class="card-body">
+            <p>Use your webcam to perform ASL signs and get real-time predictions.</p>
+            <a href="{{ url_for('prediction_webcam') }}" class="btn btn-primary">
+                <i class="fas fa-camera"></i>
+                {{ translations.start_webcam }}
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-8">
+    <div class="card-header">
+        <h3><i class="fas fa-chart-line"></i> Your Progress</h3>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-3">
+            <div class="text-center">
+                <div class="text-4xl font-bold text-primary-blue">A-Z</div>
+                <p class="text-gray-600">Alphabet Letters</p>
+            </div>
+            <div class="text-center">
+                <div class="text-4xl font-bold text-primary-blue">26</div>
+                <p class="text-gray-600">Total Signs</p>
+            </div>
+            <div class="text-center">
+                <div class="text-4xl font-bold text-primary-blue">0</div>
+                <p class="text-gray-600">Quizzes Taken</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

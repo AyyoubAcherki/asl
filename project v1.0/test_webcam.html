@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Webcam</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .webcam-container {
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        video {
+            max-width: 100%;
+            border-radius: 10px;
+        }
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .info {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Webcam ASL</h1>
+    
+    <div class="webcam-container">
+        <h3>Webcam Test</h3>
+        <video id="webcam-video" autoplay muted style="display: none;"></video>
+        <canvas id="webcam-canvas" style="display: none;"></canvas>
+        
+        <div id="webcam-placeholder">
+            <p>Click "Start Webcam" to test your camera</p>
+        </div>
+        
+        <div>
+            <button id="start-webcam-btn">Start Webcam</button>
+            <button id="predict-webcam-btn" disabled>Test Prediction</button>
+        </div>
+        
+        <div id="status"></div>
+        <div id="prediction-result"></div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('start-webcam-btn');
+        const predictBtn = document.getElementById('predict-webcam-btn');
+        const video = document.getElementById('webcam-video');
+        const canvas = document.getElementById('webcam-canvas');
+        const placeholder = document.getElementById('webcam-placeholder');
+        const statusDiv = document.getElementById('status');
+        const resultDiv = document.getElementById('prediction-result');
+        
+        let stream = null;
+        let isWebcamActive = false;
+        
+        function showStatus(message, type = 'info') {
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+        
+        function updateWebcamUI(isActive) {
+            if (isActive) {
+                video.style.display = 'block';
+                placeholder.style.display = 'none';
+                predictBtn.disabled = false;
+                showStatus('Webcam is active!', 'success');
+            } else {
+                video.style.display = 'none';
+                placeholder.style.display = 'block';
+                predictBtn.disabled = true;
+                showStatus('Webcam is not active', 'info');
+            }
+        }
+        
+        startBtn.addEventListener('click', function() {
+            if (!isWebcamActive) {
+                startWebcam();
+            } else {
+                stopWebcam();
+            }
+        });
+        
+        predictBtn.addEventListener('click', function() {
+            testPrediction();
+        });
+        
+        function startWebcam() {
+            startBtn.disabled = true;
+            startBtn.textContent = 'Starting...';
+            showStatus('Requesting camera access...', 'info');
+            
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(mediaStream => {
+                    stream = mediaStream;
+                    video.srcObject = stream;
+                    isWebcamActive = true;
+                    
+                    startBtn.disabled = false;
+                    startBtn.textContent = 'Stop Webcam';
+                    updateWebcamUI(true);
+                })
+                .catch(error => {
+                    console.error('Error accessing webcam:', error);
+                    let errorMessage = 'Unable to access webcam. ';
+                    
+                    if (error.name === 'NotAllowedError') {
+                        errorMessage += 'Please allow camera access and refresh the page.';
+                    } else if (error.name === 'NotFoundError') {
+                        errorMessage += 'No camera found. Please connect a camera.';
+                    } else if (error.name === 'NotSupportedError') {
+                        errorMessage += 'Camera not supported. Please use HTTPS or localhost.';
+                    } else {
+                        errorMessage += 'Please check camera permissions and try again.';
+                    }
+                    
+                    showStatus(errorMessage, 'error');
+                    
+                    startBtn.disabled = false;
+                    startBtn.textContent = 'Start Webcam';
+                });
+        }
+        
+        function stopWebcam() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            video.srcObject = null;
+            isWebcamActive = false;
+            
+            startBtn.textContent = 'Start Webcam';
+            updateWebcamUI(false);
+        }
+        
+        function testPrediction() {
+            if (!isWebcamActive) {
+                showStatus('Please start the webcam first', 'error');
+                return;
+            }
+            
+            // Capture frame from video
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0);
+            
+            // Convert to base64
+            const imageData = canvas.toDataURL('image/jpeg');
+            
+            showStatus('Testing prediction...', 'info');
+            resultDiv.innerHTML = '<div class="status info">Processing image...</div>';
+            
+            fetch('/api/predict-webcam', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    image: imageData
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showStatus('Prediction error: ' + data.error, 'error');
+                    resultDiv.innerHTML = '';
+                } else {
+                    showStatus('Prediction successful!', 'success');
+                    resultDiv.innerHTML = `
+                        <div class="status success">
+                            <h4>Prediction Result:</h4>
+                            <p><strong>Letter:</strong> ${data.predicted_letter}</p>
+                            <p><strong>Confidence:</strong> ${(data.confidence * 100).toFixed(1)}%</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showStatus('Failed to predict from webcam', 'error');
+                resultDiv.innerHTML = '';
+            });
+        }
+        
+        // Initialize
+        updateWebcamUI(false);
+    </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Webcam Simple</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        video {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Test Webcam Simple</h1>
+        <p>Cette page teste l'accès à votre webcam de manière simple.</p>
+        
+        <div>
+            <button id="test-btn">Test Webcam</button>
+            <button id="stop-btn" disabled>Arrêter</button>
+        </div>
+        
+        <video id="video" autoplay muted style="display: none;"></video>
+        
+        <div id="status"></div>
+        
+        <div id="info">
+            <h3>Informations du Navigateur :</h3>
+            <p><strong>User Agent :</strong> <span id="user-agent"></span></p>
+            <p><strong>HTTPS :</strong> <span id="https-status"></span></p>
+            <p><strong>MediaDevices :</strong> <span id="media-devices"></span></p>
+            <p><strong>getUserMedia :</strong> <span id="get-user-media"></span></p>
+        </div>
+    </div>
+
+    <script>
+        const testBtn = document.getElementById('test-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const video = document.getElementById('video');
+        const statusDiv = document.getElementById('status');
+        
+        let stream = null;
+        
+        // Afficher les informations du navigateur
+        document.getElementById('user-agent').textContent = navigator.userAgent;
+        document.getElementById('https-status').textContent = location.protocol === 'https:' ? 'Oui' : 'Non';
+        document.getElementById('media-devices').textContent = navigator.mediaDevices ? 'Disponible' : 'Non disponible';
+        document.getElementById('get-user-media').textContent = navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? 'Disponible' : 'Non disponible';
+        
+        function showStatus(message, type = 'info') {
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+        
+        testBtn.addEventListener('click', async () => {
+            testBtn.disabled = true;
+            testBtn.textContent = 'Test en cours...';
+            showStatus('Demande d\'accès à la webcam...', 'info');
+            
+            try {
+                // Vérifier si getUserMedia est disponible
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('getUserMedia n\'est pas supporté par ce navigateur');
+                }
+                
+                // Demander l'accès à la webcam
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                // Afficher le flux vidéo
+                video.srcObject = stream;
+                video.style.display = 'block';
+                
+                // Mettre à jour l'interface
+                testBtn.disabled = true;
+                stopBtn.disabled = false;
+                
+                showStatus('✅ Webcam accessible ! Le flux vidéo devrait s\'afficher ci-dessus.', 'success');
+                
+            } catch (error) {
+                console.error('Erreur webcam:', error);
+                
+                let errorMessage = '❌ Erreur d\'accès à la webcam: ';
+                
+                if (error.name === 'NotAllowedError') {
+                    errorMessage += 'Permission refusée. Veuillez autoriser l\'accès à la caméra et actualiser la page.';
+                } else if (error.name === 'NotFoundError') {
+                    errorMessage += 'Aucune caméra trouvée. Vérifiez que votre caméra est connectée.';
+                } else if (error.name === 'NotSupportedError') {
+                    errorMessage += 'Caméra non supportée. Utilisez HTTPS ou localhost.';
+                } else if (error.name === 'NotReadableError') {
+                    errorMessage += 'Caméra déjà utilisée par une autre application.';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showStatus(errorMessage, 'error');
+                
+                // Réinitialiser le bouton
+                testBtn.disabled = false;
+                testBtn.textContent = 'Test Webcam';
+            }
+        });
+        
+        stopBtn.addEventListener('click', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            
+            video.srcObject = null;
+            video.style.display = 'none';
+            
+            testBtn.disabled = false;
+            testBtn.textContent = 'Test Webcam';
+            stopBtn.disabled = true;
+            
+            showStatus('Webcam arrêtée.', 'info');
+        });
+        
+        // Test automatique au chargement de la page
+        showStatus('Page chargée. Cliquez sur "Test Webcam" pour commencer.', 'info');
+    </script>
+</body>
+</html>

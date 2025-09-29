@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Webcam - Capture d'Images</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+            font-size: 16px;
+        }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #218838; }
+        .btn-danger { background: #dc3545; }
+        .btn-danger:hover { background: #c82333; }
+        
+        video, canvas {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+        }
+        
+        .status {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .warning { background: #fff3cd; color: #856404; }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .captured-image {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 10px;
+            border: 2px solid #28a745;
+        }
+        
+        .debug-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Debug Webcam - Capture d'Images</h1>
+        <p>Cette page teste en détail la capture d'images depuis la webcam.</p>
+        
+        <div>
+            <button id="start-btn">🚀 Démarrer Webcam</button>
+            <button id="stop-btn" disabled>⏹️ Arrêter</button>
+            <button id="capture-btn" disabled class="btn-success">📸 Capturer Image</button>
+            <button id="test-predict-btn" disabled class="btn-danger">🤖 Tester Prédiction</button>
+        </div>
+        
+        <div id="status"></div>
+    </div>
+    
+    <div class="grid">
+        <div class="container">
+            <h3>📹 Flux Vidéo</h3>
+            <video id="video" autoplay muted style="display: none;"></video>
+            <canvas id="canvas" style="display: none;"></canvas>
+            <div id="video-placeholder" style="text-align: center; padding: 50px; background: #f8f9fa; border-radius: 10px;">
+                <p>Cliquez sur "Démarrer Webcam" pour voir le flux vidéo</p>
+            </div>
+        </div>
+        
+        <div class="container">
+            <h3>📸 Image Capturée</h3>
+            <div id="captured-section" style="display: none;">
+                <img id="captured-image" class="captured-image" alt="Image capturée">
+                <div style="margin-top: 10px;">
+                    <button id="save-btn" class="btn-success">💾 Sauvegarder</button>
+                    <button id="clear-btn" class="btn-danger">🗑️ Effacer</button>
+                </div>
+            </div>
+            <div id="no-capture" style="text-align: center; padding: 50px; background: #f8f9fa; border-radius: 10px;">
+                <p>Aucune image capturée</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h3>🔧 Informations de Debug</h3>
+        <div id="debug-info" class="debug-info">Chargement des informations...</div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const captureBtn = document.getElementById('capture-btn');
+        const testPredictBtn = document.getElementById('test-predict-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const capturedImage = document.getElementById('captured-image');
+        const capturedSection = document.getElementById('captured-section');
+        const noCapture = document.getElementById('no-capture');
+        const videoPlaceholder = document.getElementById('video-placeholder');
+        const statusDiv = document.getElementById('status');
+        const debugInfo = document.getElementById('debug-info');
+        
+        let stream = null;
+        let isWebcamActive = false;
+        let capturedImageData = null;
+        
+        function showStatus(message, type = 'info') {
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        function updateDebugInfo() {
+            const info = {
+                'Navigateur': navigator.userAgent,
+                'HTTPS': location.protocol === 'https:' ? 'Oui' : 'Non',
+                'MediaDevices': navigator.mediaDevices ? 'Disponible' : 'Non disponible',
+                'getUserMedia': navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? 'Disponible' : 'Non disponible',
+                'Webcam Active': isWebcamActive ? 'Oui' : 'Non',
+                'Stream': stream ? 'Actif' : 'Inactif',
+                'Video Ready': video.readyState,
+                'Video Width': video.videoWidth || 'N/A',
+                'Video Height': video.videoHeight || 'N/A',
+                'Image Capturée': capturedImageData ? 'Oui' : 'Non',
+                'Timestamp': new Date().toLocaleString()
+            };
+            
+            debugInfo.textContent = Object.entries(info)
+                .map(([key, value]) => `${key}: ${value}`)
+                .join('\n');
+        }
+        
+        function updateUI() {
+            if (isWebcamActive) {
+                video.style.display = 'block';
+                videoPlaceholder.style.display = 'none';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                captureBtn.disabled = false;
+            } else {
+                video.style.display = 'none';
+                videoPlaceholder.style.display = 'block';
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                captureBtn.disabled = true;
+            }
+            
+            if (capturedImageData) {
+                capturedSection.style.display = 'block';
+                noCapture.style.display = 'none';
+                testPredictBtn.disabled = false;
+            } else {
+                capturedSection.style.display = 'none';
+                noCapture.style.display = 'block';
+                testPredictBtn.disabled = true;
+            }
+            
+            updateDebugInfo();
+        }
+        
+        async function startWebcam() {
+            try {
+                showStatus('Demande d\'accès à la webcam...', 'info');
+                startBtn.disabled = true;
+                startBtn.textContent = '⏳ Démarrage...';
+                
+                // Vérifier la disponibilité
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('getUserMedia non supporté');
+                }
+                
+                // Demander l'accès
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640, min: 320 },
+                        height: { ideal: 480, min: 240 },
+                        facingMode: 'user'
+                    } 
+                });
+                
+                // Configurer la vidéo
+                video.srcObject = stream;
+                isWebcamActive = true;
+                
+                // Attendre que la vidéo soit prête
+                video.onloadedmetadata = () => {
+                    showStatus(`✅ Webcam active! Résolution: ${video.videoWidth}x${video.videoHeight}`, 'success');
+                    updateUI();
+                };
+                
+                video.onerror = (error) => {
+                    showStatus(`❌ Erreur vidéo: ${error.message}`, 'error');
+                    updateUI();
+                };
+                
+            } catch (error) {
+                console.error('Erreur webcam:', error);
+                let errorMessage = '❌ Erreur d\'accès webcam: ';
+                
+                if (error.name === 'NotAllowedError') {
+                    errorMessage += 'Permission refusée. Autorisez l\'accès caméra.';
+                } else if (error.name === 'NotFoundError') {
+                    errorMessage += 'Aucune caméra trouvée.';
+                } else if (error.name === 'NotSupportedError') {
+                    errorMessage += 'Caméra non supportée.';
+                } else if (error.name === 'NotReadableError') {
+                    errorMessage += 'Caméra utilisée par une autre application.';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showStatus(errorMessage, 'error');
+                isWebcamActive = false;
+                updateUI();
+            }
+        }
+        
+        function stopWebcam() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            
+            video.srcObject = null;
+            isWebcamActive = false;
+            showStatus('Webcam arrêtée', 'info');
+            updateUI();
+        }
+        
+        function captureImage() {
+            if (!isWebcamActive) {
+                showStatus('❌ Webcam non active', 'error');
+                return;
+            }
+            
+            if (!video.videoWidth || !video.videoHeight) {
+                showStatus('❌ Vidéo pas encore prête', 'warning');
+                return;
+            }
+            
+            try {
+                // Configurer le canvas
+                const context = canvas.getContext('2d');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                // Capturer l'image
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                // Convertir en base64
+                capturedImageData = canvas.toDataURL('image/jpeg', 0.8);
+                
+                // Afficher l'image
+                capturedImage.src = capturedImageData;
+                
+                showStatus(`✅ Image capturée! Taille: ${canvas.width}x${canvas.height}`, 'success');
+                updateUI();
+                
+            } catch (error) {
+                console.error('Erreur capture:', error);
+                showStatus(`❌ Erreur capture: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testPrediction() {
+            if (!capturedImageData) {
+                showStatus('❌ Aucune image à prédire', 'error');
+                return;
+            }
+            
+            try {
+                showStatus('🤖 Test de prédiction en cours...', 'info');
+                testPredictBtn.disabled = true;
+                testPredictBtn.textContent = '⏳ Prédiction...';
+                
+                const response = await fetch('/api/predict-webcam', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image: capturedImageData
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    showStatus(`❌ Erreur prédiction: ${data.error}`, 'error');
+                } else {
+                    showStatus(`🎯 Prédiction: ${data.predicted_letter} (Confiance: ${(data.confidence * 100).toFixed(1)}%)`, 'success');
+                }
+                
+            } catch (error) {
+                console.error('Erreur prédiction:', error);
+                showStatus(`❌ Erreur réseau: ${error.message}`, 'error');
+            } finally {
+                testPredictBtn.disabled = false;
+                testPredictBtn.textContent = '🤖 Tester Prédiction';
+            }
+        }
+        
+        function saveImage() {
+            if (!capturedImageData) return;
+            
+            const link = document.createElement('a');
+            link.download = `asl_capture_${Date.now()}.jpg`;
+            link.href = capturedImageData;
+            link.click();
+            
+            showStatus('💾 Image sauvegardée!', 'success');
+        }
+        
+        function clearImage() {
+            capturedImageData = null;
+            capturedImage.src = '';
+            showStatus('🗑️ Image effacée', 'info');
+            updateUI();
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', startWebcam);
+        stopBtn.addEventListener('click', stopWebcam);
+        captureBtn.addEventListener('click', captureImage);
+        testPredictBtn.addEventListener('click', testPrediction);
+        saveBtn.addEventListener('click', saveImage);
+        clearBtn.addEventListener('click', clearImage);
+        
+        // Initialisation
+        updateUI();
+        showStatus('Page de debug chargée. Cliquez sur "Démarrer Webcam" pour commencer.', 'info');
+        
+        // Mise à jour périodique des infos de debug
+        setInterval(updateDebugInfo, 2000);
+    </script>
+</body>
+</html>

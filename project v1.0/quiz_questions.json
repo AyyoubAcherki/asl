@@ -1,0 +1,344 @@
+{
+  "questions": [
+    {
+      "id": 1,
+      "image": "asl_a.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "B",
+        "O",
+        "A",
+        "L"
+      ],
+      "correct_answer": "A",
+      "explanation": "Ce signe représente la lettre 'A' en American Sign Language."
+    },
+    {
+      "id": 2,
+      "image": "asl_b.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "W",
+        "B",
+        "P",
+        "Y"
+      ],
+      "correct_answer": "B",
+      "explanation": "Ce signe représente la lettre 'B' en American Sign Language."
+    },
+    {
+      "id": 3,
+      "image": "asl_c.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "M",
+        "L",
+        "N",
+        "C"
+      ],
+      "correct_answer": "C",
+      "explanation": "Ce signe représente la lettre 'C' en American Sign Language."
+    },
+    {
+      "id": 4,
+      "image": "asl_d.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "S",
+        "J",
+        "D",
+        "R"
+      ],
+      "correct_answer": "D",
+      "explanation": "Ce signe représente la lettre 'D' en American Sign Language."
+    },
+    {
+      "id": 5,
+      "image": "asl_e.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "Z",
+        "E",
+        "O",
+        "S"
+      ],
+      "correct_answer": "E",
+      "explanation": "Ce signe représente la lettre 'E' en American Sign Language."
+    },
+    {
+      "id": 6,
+      "image": "asl_f.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "F",
+        "I",
+        "H",
+        "K"
+      ],
+      "correct_answer": "F",
+      "explanation": "Ce signe représente la lettre 'F' en American Sign Language."
+    },
+    {
+      "id": 7,
+      "image": "asl_g.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "C",
+        "O",
+        "Z",
+        "G"
+      ],
+      "correct_answer": "G",
+      "explanation": "Ce signe représente la lettre 'G' en American Sign Language."
+    },
+    {
+      "id": 8,
+      "image": "asl_h.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "H",
+        "B",
+        "V",
+        "S"
+      ],
+      "correct_answer": "H",
+      "explanation": "Ce signe représente la lettre 'H' en American Sign Language."
+    },
+    {
+      "id": 9,
+      "image": "asl_i.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "B",
+        "I",
+        "F",
+        "T"
+      ],
+      "correct_answer": "I",
+      "explanation": "Ce signe représente la lettre 'I' en American Sign Language."
+    },
+    {
+      "id": 10,
+      "image": "asl_j.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "M",
+        "E",
+        "D",
+        "J"
+      ],
+      "correct_answer": "J",
+      "explanation": "Ce signe représente la lettre 'J' en American Sign Language."
+    },
+    {
+      "id": 11,
+      "image": "asl_k.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "K",
+        "I",
+        "F",
+        "A"
+      ],
+      "correct_answer": "K",
+      "explanation": "Ce signe représente la lettre 'K' en American Sign Language."
+    },
+    {
+      "id": 12,
+      "image": "asl_l.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "T",
+        "G",
+        "L",
+        "N"
+      ],
+      "correct_answer": "L",
+      "explanation": "Ce signe représente la lettre 'L' en American Sign Language."
+    },
+    {
+      "id": 13,
+      "image": "asl_m.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "P",
+        "H",
+        "M",
+        "W"
+      ],
+      "correct_answer": "M",
+      "explanation": "Ce signe représente la lettre 'M' en American Sign Language."
+    },
+    {
+      "id": 14,
+      "image": "asl_n.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "P",
+        "D",
+        "X",
+        "N"
+      ],
+      "correct_answer": "N",
+      "explanation": "Ce signe représente la lettre 'N' en American Sign Language."
+    },
+    {
+      "id": 15,
+      "image": "asl_o.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "I",
+        "O",
+        "X",
+        "Q"
+      ],
+      "correct_answer": "O",
+      "explanation": "Ce signe représente la lettre 'O' en American Sign Language."
+    },
+    {
+      "id": 16,
+      "image": "asl_p.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "P",
+        "I",
+        "D",
+        "S"
+      ],
+      "correct_answer": "P",
+      "explanation": "Ce signe représente la lettre 'P' en American Sign Language."
+    },
+    {
+      "id": 17,
+      "image": "asl_q.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "Z",
+        "W",
+        "Y",
+        "Q"
+      ],
+      "correct_answer": "Q",
+      "explanation": "Ce signe représente la lettre 'Q' en American Sign Language."
+    },
+    {
+      "id": 18,
+      "image": "asl_r.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "H",
+        "Z",
+        "R",
+        "C"
+      ],
+      "correct_answer": "R",
+      "explanation": "Ce signe représente la lettre 'R' en American Sign Language."
+    },
+    {
+      "id": 19,
+      "image": "asl_s.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "Q",
+        "E",
+        "C",
+        "S"
+      ],
+      "correct_answer": "S",
+      "explanation": "Ce signe représente la lettre 'S' en American Sign Language."
+    },
+    {
+      "id": 20,
+      "image": "asl_t.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "D",
+        "O",
+        "T",
+        "E"
+      ],
+      "correct_answer": "T",
+      "explanation": "Ce signe représente la lettre 'T' en American Sign Language."
+    },
+    {
+      "id": 21,
+      "image": "asl_u.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "F",
+        "K",
+        "O",
+        "U"
+      ],
+      "correct_answer": "U",
+      "explanation": "Ce signe représente la lettre 'U' en American Sign Language."
+    },
+    {
+      "id": 22,
+      "image": "asl_v.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "E",
+        "V",
+        "O",
+        "G"
+      ],
+      "correct_answer": "V",
+      "explanation": "Ce signe représente la lettre 'V' en American Sign Language."
+    },
+    {
+      "id": 23,
+      "image": "asl_w.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "R",
+        "Q",
+        "W",
+        "V"
+      ],
+      "correct_answer": "W",
+      "explanation": "Ce signe représente la lettre 'W' en American Sign Language."
+    },
+    {
+      "id": 24,
+      "image": "asl_x.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "N",
+        "M",
+        "O",
+        "X"
+      ],
+      "correct_answer": "X",
+      "explanation": "Ce signe représente la lettre 'X' en American Sign Language."
+    },
+    {
+      "id": 25,
+      "image": "asl_y.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "C",
+        "Y",
+        "B",
+        "W"
+      ],
+      "correct_answer": "Y",
+      "explanation": "Ce signe représente la lettre 'Y' en American Sign Language."
+    },
+    {
+      "id": 26,
+      "image": "asl_z.jpg",
+      "question": "Quelle lettre représente ce signe ASL ?",
+      "options": [
+        "E",
+        "Z",
+        "H",
+        "X"
+      ],
+      "correct_answer": "Z",
+      "explanation": "Ce signe représente la lettre 'Z' en American Sign Language."
+    }
+  ],
+  "total_questions": 26,
+  "description": "Quiz ASL avec les vraies images du dataset d'entraînement"
+}

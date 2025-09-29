@@ -1,0 +1,92 @@
+{% extends "main_layout.html" %}
+
+{% block title %}Image Prediction - ASL Learning{% endblock %}
+
+{% block main_content %}
+<div class="content-header">
+    <h1 class="content-title">{{ translations.prediction_image }}</h1>
+    <p class="content-subtitle">Upload an image of an ASL sign to get instant predictions</p>
+</div>
+
+<div class="prediction-container">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-upload"></i> Upload Image</h3>
+        </div>
+        <div class="card-body">
+            <div class="upload-area" id="upload-area">
+                <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--gray-400); margin-bottom: var(--spacing-4);"></i>
+                <h4>Drop an image here or click to browse</h4>
+                <p class="text-gray-600">Supports JPG, PNG, and other image formats</p>
+                <input type="file" id="image-input" accept="image/*" style="display: none;">
+            </div>
+            
+            <div id="image-preview" class="mt-4"></div>
+            
+            <div class="text-center mt-6">
+                <button id="predict-btn" class="btn btn-primary btn-lg" disabled>
+                    <i class="fas fa-magic"></i>
+                    {{ translations.predict }}
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="prediction-result" class="mt-6"></div>
+</div>
+
+<div class="card mt-8">
+    <div class="card-header">
+        <h3><i class="fas fa-lightbulb"></i> Tips for Best Results</h3>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-2">
+            <div>
+                <h4>Good Lighting</h4>
+                <p>Make sure the image is well-lit so the hand sign is clearly visible.</p>
+            </div>
+            <div>
+                <h4>Clear Background</h4>
+                <p>Use a plain background to avoid distractions from the hand sign.</p>
+            </div>
+            <div>
+                <h4>Hand Position</h4>
+                <p>Ensure the hand is clearly visible and not partially cut off.</p>
+            </div>
+            <div>
+                <h4>Image Quality</h4>
+                <p>Higher resolution images generally provide better prediction accuracy.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('upload-area');
+    const fileInput = document.getElementById('image-input');
+    const predictBtn = document.getElementById('predict-btn');
+    const imagePreview = document.getElementById('image-preview');
+    
+    // Enable predict button when image is selected
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            predictBtn.disabled = false;
+        }
+    });
+    
+    // Update predict button state when image preview is shown
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.type === 'childList' && imagePreview.children.length > 0) {
+                predictBtn.disabled = false;
+            }
+        });
+    });
+    
+    observer.observe(imagePreview, { childList: true });
+});
+</script>
+{% endblock %}

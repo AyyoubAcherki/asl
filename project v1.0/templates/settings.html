@@ -1,0 +1,111 @@
+{% extends "main_layout.html" %}
+
+{% block title %}Settings - ASL Learning{% endblock %}
+
+{% block main_content %}
+<div class="content-header">
+    <h1 class="content-title">{{ translations.settings }}</h1>
+    <p class="content-subtitle">Customize your learning experience</p>
+</div>
+
+<div class="prediction-container">
+    <form id="settings-form" method="POST">
+        <div class="settings-section">
+            <h3 class="settings-title">
+                <i class="fas fa-language"></i>
+                {{ translations.language }}
+            </h3>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <label for="language-select">{{ translations.language }}</label>
+                    <p class="text-sm text-gray-600">Choose your preferred language for the interface</p>
+                </div>
+                <select id="language-select" name="language" class="form-input" style="width: auto;">
+                    <option value="en" {% if user.language == 'en' %}selected{% endif %}>English</option>
+                    <option value="fr" {% if user.language == 'fr' %}selected{% endif %}>Français</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="settings-section">
+            <h3 class="settings-title">
+                <i class="fas fa-palette"></i>
+                {{ translations.theme }}
+            </h3>
+            
+            <div class="setting-item">
+                <div class="setting-label">
+                    <label for="theme-toggle">{{ translations.theme }}</label>
+                    <p class="text-sm text-gray-600">Switch between light and dark mode</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm">{{ translations.light_mode }}</span>
+                    <div class="toggle-switch" id="theme-toggle" data-theme="{{ user.theme }}">
+                        <input type="hidden" name="theme" value="{{ user.theme }}">
+                    </div>
+                    <span class="text-sm">{{ translations.dark_mode }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-8">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-save"></i>
+                {{ translations.save_settings }}
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card mt-8">
+    <div class="card-header">
+        <h3><i class="fas fa-info-circle"></i> About Your Account</h3>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-2">
+            <div>
+                <h4>Username</h4>
+                <p>{{ user.username }}</p>
+            </div>
+            <div>
+                <h4>Email</h4>
+                <p>{{ user.email }}</p>
+            </div>
+            <div>
+                <h4>Member Since</h4>
+                <p>{{ user.created_at.strftime('%B %d, %Y') if user.created_at else 'Unknown' }}</p>
+            </div>
+            <div>
+                <h4>Current Language</h4>
+                <p>{{ 'English' if user.language == 'en' else 'Français' }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeInput = themeToggle.querySelector('input[type="hidden"]');
+    
+    // Initialize theme toggle state
+    const currentTheme = themeInput.value;
+    themeToggle.classList.toggle('active', currentTheme === 'dark');
+    
+    // Handle theme toggle
+    themeToggle.addEventListener('click', function() {
+        const isActive = this.classList.contains('active');
+        const newTheme = isActive ? 'light' : 'dark';
+        
+        this.classList.toggle('active');
+        themeInput.value = newTheme;
+        
+        // Update document theme immediately for preview
+        document.documentElement.setAttribute('data-theme', newTheme);
+    });
+});
+</script>
+{% endblock %}

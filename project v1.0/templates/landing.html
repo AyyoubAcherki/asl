@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}ASL Learning - Welcome{% endblock %}
+
+{% block content %}
+<div class="landing-page">
+    <div class="landing-content">
+        <h1 class="landing-title">{{ translations.learn_asl }}</h1>
+        <p class="landing-subtitle">
+            Master American Sign Language with our interactive learning platform. 
+            Practice, quiz yourself, and get real-time predictions.
+        </p>
+        <div class="landing-buttons">
+            <a href="{{ url_for('login') }}" class="landing-btn">
+                <i class="fas fa-sign-in-alt"></i>
+                {{ translations.login }}
+            </a>
+            <a href="{{ url_for('register') }}" class="landing-btn">
+                <i class="fas fa-user-plus"></i>
+                {{ translations.register }}
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

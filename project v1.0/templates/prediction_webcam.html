@@ -1,0 +1,284 @@
+{% extends "main_layout.html" %}
+
+{% block title %}Webcam Prediction - ASL Learning{% endblock %}
+
+{% block main_content %}
+<div class="content-header">
+    <h1 class="content-title">{{ translations.prediction_webcam }}</h1>
+    <p class="content-subtitle">Use your webcam to perform ASL signs and get real-time predictions</p>
+</div>
+
+<div class="prediction-container">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="fas fa-video"></i> Webcam Feed</h3>
+        </div>
+        <div class="card-body">
+            <div id="webcam-status" class="alert alert-info" style="margin-bottom: var(--spacing-4);">Prêt. Cliquez sur "Démarrer la webcam".</div>
+            <div class="webcam-container">
+                <video id="webcam-video" autoplay muted style="display: none; transform: scaleX(-1);"></video>
+                <canvas id="webcam-canvas" style="display: none;"></canvas>
+                <div class="webcam-overlay" style="display: none;"></div>
+                
+                <div id="webcam-placeholder" class="text-center" style="padding: var(--spacing-12); background-color: var(--gray-100); border-radius: var(--radius-lg);">
+                    <i class="fas fa-video" style="font-size: 4rem; color: var(--gray-400); margin-bottom: var(--spacing-4);"></i>
+                    <h4>Webcam Not Active</h4>
+                    <p class="text-gray-600">Click "Start Webcam" to begin</p>
+                </div>
+            </div>
+            
+            <div class="text-center mt-6">
+                <label for="camera-select" class="mr-2" style="margin-right: 8px;">Caméra:</label>
+                <select id="camera-select" style="min-width: 220px; margin-right: 8px;"></select>
+                <button id="start-webcam-btn" class="btn btn-primary btn-lg">
+                    <i class="fas fa-play"></i>
+                    {{ translations.start_webcam }}
+                </button>
+                <button id="stop-webcam-btn" class="btn btn-danger btn-lg" disabled>
+                    <i class="fas fa-stop"></i>
+                    Arrêter
+                </button>
+                <button id="capture-photo-btn" class="btn btn-success btn-lg" disabled>
+                    <i class="fas fa-camera"></i>
+                    Prendre une Photo
+                </button>
+                <button id="predict-webcam-btn" class="btn btn-secondary btn-lg" disabled>
+                    <i class="fas fa-magic"></i>
+                    {{ translations.predict }}
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="webcam-prediction-result" class="mt-6"></div>
+</div>
+
+<!-- Section pour afficher la photo capturée -->
+<div class="card mt-6" id="captured-photo-section" style="display: none;">
+    <div class="card-header">
+        <h3><i class="fas fa-image"></i> Photo Capturée</h3>
+    </div>
+    <div class="card-body">
+        <div class="text-center">
+            <img id="captured-photo" src="" alt="Photo capturée" style="max-width: 100%; max-height: 400px; border-radius: var(--radius-md); margin-bottom: var(--spacing-4); transform: scaleX(-1);">
+            <div>
+                <button id="predict-captured-btn" class="btn btn-primary btn-lg">
+                    <i class="fas fa-magic"></i>
+                    Prédire cette Photo
+                </button>
+                <button id="retake-photo-btn" class="btn btn-secondary btn-lg">
+                    <i class="fas fa-redo"></i>
+                    Reprendre
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-8">
+    <div class="card-header">
+        <h3><i class="fas fa-lightbulb"></i> Tips for Best Results</h3>
+    </div>
+    <div class="card-body">
+        <div class="grid grid-2">
+            <div>
+                <h4>Good Lighting</h4>
+                <p>Ensure you have adequate lighting so your hand signs are clearly visible.</p>
+            </div>
+            <div>
+                <h4>Stable Position</h4>
+                <p>Keep your hand steady and within the camera frame for better recognition.</p>
+            </div>
+            <div>
+                <h4>Clear Background</h4>
+                <p>Use a plain background to avoid distractions from your hand sign.</p>
+            </div>
+            <div>
+                <h4>Proper Distance</h4>
+                <p>Position yourself at an appropriate distance from the camera.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-6">
+    <div class="card-header">
+        <h3><i class="fas fa-tools"></i> Informations de Debug</h3>
+    </div>
+    <div class="card-body">
+        <pre id="webcam-debug-info" style="background: var(--gray-100); padding: var(--spacing-4); border-radius: var(--radius-md); white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace; font-size: 12px;">Chargement...</pre>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const video = document.getElementById('webcam-video');
+    const canvas = document.getElementById('webcam-canvas');
+    const overlay = document.getElementById('webcam-overlay');
+    const placeholder = document.getElementById('webcam-placeholder');
+    const predictBtn = document.getElementById('predict-webcam-btn');
+    const captureBtn = document.getElementById('capture-photo-btn');
+    const capturedPhotoSection = document.getElementById('captured-photo-section');
+    const capturedPhoto = document.getElementById('captured-photo');
+    const predictCapturedBtn = document.getElementById('predict-captured-btn');
+    const retakeBtn = document.getElementById('retake-photo-btn');
+    
+    let capturedImageData = null;
+    
+    // Update UI when webcam starts/stops
+    function updateWebcamUI(isActive) {
+        if (isActive) {
+            if (video) video.style.display = 'block';
+            if (overlay) overlay.style.display = 'block';
+            if (placeholder) placeholder.style.display = 'none';
+            if (predictBtn) predictBtn.disabled = false;
+            if (captureBtn) captureBtn.disabled = false;
+        } else {
+            if (video) video.style.display = 'none';
+            if (overlay) overlay.style.display = 'none';
+            if (placeholder) placeholder.style.display = 'block';
+            if (predictBtn) predictBtn.disabled = true;
+            if (captureBtn) captureBtn.disabled = true;
+        }
+    }
+    
+    // Capture photo from webcam
+    function capturePhoto() {
+        if (!video.videoWidth || !video.videoHeight) {
+            alert('Veuillez attendre que la webcam soit prête');
+            return;
+        }
+        
+        // Capture frame from video
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0);
+        
+        // Convert to base64
+        capturedImageData = canvas.toDataURL('image/jpeg');
+        
+        // Display captured photo
+        capturedPhoto.src = capturedImageData;
+        capturedPhotoSection.style.display = 'block';
+        
+        // Scroll to captured photo
+        capturedPhotoSection.scrollIntoView({ behavior: 'smooth' });
+        
+        // Show success message
+        showAlert('Photo capturée avec succès!', 'success');
+    }
+    
+    // Predict from captured photo
+    function predictCapturedPhoto() {
+        const imageData = window.capturedImageData || capturedImageData;
+        
+        if (!imageData) {
+            showAlert('Aucune photo capturée', 'error');
+            return;
+        }
+        
+        console.log('Predicting from captured photo, data length:', imageData.length);
+        
+        // Show loading
+        const resultDiv = document.getElementById('webcam-prediction-result');
+        if (resultDiv) {
+            resultDiv.innerHTML = '<div class="spinner"></div>';
+        }
+        
+        // Disable button during prediction
+        const predictBtn = document.getElementById('predict-captured-btn');
+        if (predictBtn) {
+            predictBtn.disabled = true;
+            predictBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Prédiction...';
+        }
+        
+        fetch('/api/predict-webcam', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                image: imageData
+            })
+        })
+        .then(response => {
+            console.log('Prediction response status:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('Prediction result:', data);
+            if (data.error) {
+                showAlert('Erreur de prédiction: ' + data.error, 'error');
+            } else {
+                showWebcamPredictionResult(data.predicted_letter, data.confidence);
+                showAlert(`Prédiction réussie: ${data.predicted_letter} (${(data.confidence * 100).toFixed(1)}%)`, 'success');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showAlert('Échec de la prédiction: ' + error.message, 'error');
+        })
+        .finally(() => {
+            // Re-enable button
+            if (predictBtn) {
+                predictBtn.disabled = false;
+                predictBtn.innerHTML = '<i class="fas fa-magic"></i> Prédire cette Photo';
+            }
+        });
+    }
+    
+    // Retake photo
+    function retakePhoto() {
+        capturedImageData = null;
+        capturedPhotoSection.style.display = 'none';
+        showAlert('Prêt pour une nouvelle photo', 'info');
+    }
+    
+    // Show prediction result
+    function showWebcamPredictionResult(letter, confidence) {
+        const resultDiv = document.getElementById('webcam-prediction-result');
+        if (resultDiv) {
+            resultDiv.innerHTML = `
+                <div class="prediction-result">
+                    <div class="predicted-letter">${letter}</div>
+                    <div class="confidence-score">Confiance: ${(confidence * 100).toFixed(1)}%</div>
+                </div>
+            `;
+        }
+    }
+    
+    // Show alert message
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type}`;
+        alertDiv.textContent = message;
+        
+        // Insert at top of main content
+        const mainContent = document.querySelector('.main-content');
+        if (mainContent) {
+            mainContent.insertBefore(alertDiv, mainContent.firstChild);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 3000);
+        }
+    }
+    
+    // Event listeners
+    captureBtn.addEventListener('click', capturePhoto);
+    predictCapturedBtn.addEventListener('click', predictCapturedPhoto);
+    retakeBtn.addEventListener('click', retakePhoto);
+    
+    // Override the global webcam functions to update UI
+    window.updateWebcamUI = updateWebcamUI;
+});
+</script>
+<!-- WebRTC adapter for cross-browser compatibility -->
+<script src="https://webrtc.github.io/adapter/adapter-latest.js"></script>
+{% endblock %}

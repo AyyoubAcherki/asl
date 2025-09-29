@@ -1,0 +1,9 @@
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Werkzeug==2.3.7
+opencv-python>=4.10.0.84
+# Python 3.13: use latest NumPy wheels
+numpy==2.1.1
+Pillow>=10.3.0
+# Python 3.13: use TF nightly CPU (stable TF may not have wheels yet)
+tf-nightly-cpu
